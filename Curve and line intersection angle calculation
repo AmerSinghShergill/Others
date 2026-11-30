@@ -1,0 +1,105 @@
+#include <matplot/matplot.h>
+#include <vector>
+#include <cmath>
+using namespace std;
+
+double pwr(double base, double power, double coefficient) {
+     double result = 1.0;
+     for (int i = 0; i < power; i++) {
+         result *= base;
+     }
+     return result * coefficient;
+}
+
+int main() {
+    using namespace matplot;
+
+    auto h = figure();
+
+    unsigned int screen_w = 3840;
+    unsigned int screen_h = 2160;
+
+    unsigned int win_w = 1200;
+    unsigned int win_h = 900;
+
+    h->width(win_w);
+    h->height(win_h);
+
+    h->x_position((screen_w - win_w) / 2);
+    h->y_position((screen_h - win_h) / 2);
+
+    hold(on);
+
+    double a;
+    double b;
+    double c;
+    double d;
+    double interceptcords[2];
+    cout << "Enter line slope: ";
+    cin >> a;
+    cout << "\nEnter line offset on x axis: ";
+    cin >> d;
+    cout << "\nEnter curve power: ";
+    cin >> b;
+    cout << "\nEnter curve coefficient: ";
+    cin >> c;
+    // b = -a
+    // c = -d
+    // a = c
+    double x1 = (-(-a) + sqrt((-a) * (-a) - (4 * c * (-d)))) / (2 * c);
+    int x2 = (-(-a) - sqrt((-a) * (-a) - (4 * c *(-d)))) / (2 * c);
+    // To always pick the one further to the RIGHT:
+    interceptcords[0] = (x1 > x2) ? x1 : x2;
+    interceptcords[1] = pwr(interceptcords[0], b, c);
+    // To always pick the one further to the LEFT:
+    // interceptcords[0] = (x1 < x2) ? x1 : x2;
+    double ca = c * b;
+    double ba = b - 1;
+    double derivitive  = pwr(interceptcords[0], ba, ca);
+
+    
+    cout << "\nAngle between lines a and b (θ) in radians is: ";
+    double ans = atan(abs((a - derivitive) / (1 + a * derivitive)));
+    cout << ans << "\n";
+    cout << "\nAngle between lines a and b (θ) in degrees is: ";
+    double deg = ans * (180 / 3.14159265);
+    cout << deg << "\n";
+
+    // 1. Convert slopes to Angles (Radians)
+    double theta_incident = atan(a);
+    double theta_mirror = atan(derivitive);
+
+    // 2. Calculate Reflected Angle
+    // If a > derivitive, the reflection will be "underneath" the mirror
+    double theta_reflected = 2 * theta_mirror - theta_incident;
+    double slope_reflected = tan(theta_reflected);
+
+
+    fplot([=](double x) { return x * a + d; }, std::array<double, 2>{-10.0, 10.0})->line_width(2).color("blue");
+    fplot([=](double x) { return pwr(x, b, c); }, std::array<double, 2>{-10.0, 10.0});
+    
+    fplot([=](double x) { return (x - interceptcords[0]) * slope_reflected + interceptcords[1]; }, array<double, 2>{-10.0, 10.0}, "r-")->line_width(2).color("blue");
+
+    auto ax = gca();
+
+
+    ax->box(false);
+    xlim({ -10, 10 });
+    ylim({ -10, 10 });
+    grid(on);
+
+
+    auto arrow_x = arrow(-10, 0, 10.5, 0);
+    auto arrow_y = arrow(0, -10, 0, 10.5);
+    arrow_x->color("black");
+    arrow_y->color("black");
+
+
+    xlabel("x");
+    ylabel("y");
+
+    text(1, 8, "Isn't this a nice program?");
+
+    show();
+    return 0;
+}
