@@ -1,0 +1,120 @@
+#include <SFML/Graphics.hpp>
+#include <optional> 
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    float deltaX;
+    float deltaY;
+    float x = 0;
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = 20;
+    sf::RenderWindow window(sf::VideoMode({ 2048, 1024 }), "Planets");
+    window.setFramerateLimit(60);
+
+    sf::Color orange(255, 127, 0);
+    sf::Color grey(111, 111, 111);
+
+    sf::Texture planet1("Planet_texture1.png", false, sf::IntRect({ 3, 22 }, { 1000, 1000 }));
+    sf::Texture wood("Wooden texture.png", false, sf::IntRect({ 1, 1 }, { 1000, 1000 }));
+    sf::Font pixels("VT323-Regular.ttf");
+    sf::Text header(pixels);
+    sf::Text addText(pixels);
+    sf::Text addPlanetHeader(pixels);
+    // set the string to display
+    header.setString("Add a \n planet");
+    // set the character size
+    header.setCharacterSize(70); // in pixels, not points!
+    // set the color
+    header.setFillColor(sf::Color::Red);
+    header.setPosition({ 1750, 5 });
+
+    // set the string to display
+    addText.setString("Add");
+    // set the character size
+    addText.setCharacterSize(50); // in pixels, not points!
+    // set the color
+    addText.setFillColor(sf::Color::Blue);
+    addText.setPosition({ 1880, 190 });
+
+    addPlanetHeader.setString("Add a planet");
+    addPlanetHeader.setCharacterSize(70);
+    addPlanetHeader.setFillColor(sf::Color::Black);
+    addPlanetHeader.setPosition({ 500, 110 });
+
+    sf::Sprite sidebar(wood);
+    sidebar.setPosition({ 2400, 0 });
+    sidebar.setScale({ 1.5, 1.5 });
+    sf::Angle offset = sf::degrees(90);
+    sidebar.setRotation(offset);
+
+    sf::RectangleShape planetWindow({ 1000, 500 });
+    planetWindow.setPosition({ -1024, -1024 });
+    planetWindow.setFillColor(sf::Color::White);
+    planetWindow.setOutlineThickness(2);
+    planetWindow.setOutlineColor(grey);
+
+    sf::RectangleShape cross({ 30, 30 });
+    cross.setPosition({ -30, -30 });
+    cross.setFillColor(sf::Color::Red);
+
+    sf::RectangleShape add({ 100, 50 });//Size
+    add.setFillColor(sf::Color::Cyan);
+    add.setOutlineThickness(5);//Thick
+    add.setOutlineColor(sf::Color::Blue);
+    add.setPosition({ 1870, 200 });//Pos
+
+    sf::CircleShape sun(100.f);
+    sf::CircleShape center(1.f);
+    center.setPosition({ 575.f, 575.f });
+    center.setFillColor(sf::Color::Red);
+    sun.setFillColor(orange);
+    sun.setPosition({ 475.f, 475.f });
+
+    sf::Sprite test(planet1);
+    test.setPosition({ 100, 100 });
+    test.setScale({ 0.4f, 0.4f });
+
+    while (window.isOpen()) {
+
+        // get the current mouse position in the window
+        sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
+
+        // convert it to world coordinates
+        sf::Vector2f localPos = window.mapPixelToCoords(pixelPos);
+
+        if (localPos.x > 1870 && localPos.x < 1980 && localPos.y > 200 && localPos.y < 260 && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::E)) {
+            planetWindow.setPosition({ 200, 120 });
+
+            cross.setPosition({ 1170, 120 });
+        }
+        if (localPos.x > 1170 && localPos.x < 1200 && localPos.y > 130 && localPos.y < 160 && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::X)) {
+            planetWindow.setPosition({ -1024, -1024 });
+
+            cross.setPosition({ -30, -30 });
+        }
+        x += 0.01;
+        deltaY = 575.f + sin(x) * 375.f;
+        deltaX = 575.f + cos(x) * 375.f;
+        test.setPosition({ deltaX, deltaY });
+        while (const std::optional event = window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                window.close();
+            }
+        }
+
+        window.clear(sf::Color::Black);
+        window.draw(sidebar);
+        window.draw(test);
+        window.draw(sun);
+        window.draw(center);
+        window.draw(header);
+        window.draw(add);
+        window.draw(addText);
+        window.draw(planetWindow);
+        window.draw(addPlanetHeader);
+        window.draw(cross);
+        window.display();
+    }
+}
